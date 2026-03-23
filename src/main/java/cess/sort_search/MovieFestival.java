@@ -10,7 +10,7 @@ public class MovieFestival {
     public static int moviesWatchedCount(int[][] movieTimings, int persons){
         int unWatchableCount = 0;
         Arrays.sort(movieTimings, Comparator.comparingInt(a -> a[1]));
-        TreeSet<Pair<Integer,Integer>> set = new TreeSet<>(Comparator.comparingInt(a -> a.key));
+        TreeSet<Pair<Integer,Integer>> set = new TreeSet<>(Comparator.comparingInt(a -> a.key()));
 
         for(int i=0;i<movieTimings.length;i++){
             if(set.isEmpty()){
@@ -18,7 +18,7 @@ public class MovieFestival {
                 continue;
             }
             Pair<Integer,Integer> p = set.lower(new Pair<>(movieTimings[i][0]*-1,-1));
-            if (p!=null && !Objects.equals(p.value, set.last().value)){
+            if (p!=null && !Objects.equals(p.value(), set.last().value())){
                 set.remove(p);
                 set.add(new Pair<>(movieTimings[i][1]*-1,i));
                 continue;

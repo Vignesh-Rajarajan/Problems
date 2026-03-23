@@ -16,7 +16,7 @@ class Counter  implements Runnable{
         c--;        
     }
 
-    public  int getValue() {
+    public  int value() {
         return c;
     }
     
@@ -27,11 +27,11 @@ class Counter  implements Runnable{
         for(int i=0;i<100;i++) {
             this.increment();
 //            System.out.println("Value for Thread After increment "
-//                    + Thread.currentThread().getName() + " " + this.getValue());
+//                    + Thread.currentThread().getName() + " " + this.value());
             //decrementing
             this.decrement();
 //            System.out.println("Value for Thread at last " + Thread.currentThread().getName()
-//                    + " " + this.getValue());
+//                    + " " + this.value());
             //}
         }
     }
@@ -49,6 +49,6 @@ public class RaceConditionExample {
 
 
 
-        System.out.println("####  "+counter.getValue());
+        System.out.println("####  "+counter.value());
     }    
 }

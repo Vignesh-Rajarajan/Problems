@@ -30,8 +30,14 @@ public class TaskProcessingServers {
             }
 
             // 2. If no servers available, jump time to the next available server
+            //We look at the "Busy" PriorityQueue.
+            //The person at the peek() is the server who will finish soonest.
+            //We jump our global time exactly to that moment.
             if (available.isEmpty()) {
                 time = busy.peek()[0];
+                //The while loop immediately following it: Now that we've jumped to the future,
+                // we need to "check out" that server (and anyone else who finished at that same exact time) and
+                // put them back into the available pool.
                 while (!busy.isEmpty() && busy.peek()[0] <= time) {
                     int[] s = busy.poll();
                     available.offer(new int[]{s[1], s[2]});

@@ -22,20 +22,20 @@ public class MaxProbabilityPath {
         // Dijkstra to find max probability path from start to end node.
         Double[] costs = new Double[n];
         // Order from greatest to lowest probability.
-        PriorityQueue<Pair<Integer, Double>> queue = new PriorityQueue<>((a, b) -> Double.compare(b.getValue(), a.getValue()));
+        PriorityQueue<Pair<Integer, Double>> queue = new PriorityQueue<>((a, b) -> Double.compare(b.value(), a.value()));
         queue.add(new Pair<>(start, 1.0));    // Initially we are at the start node with a probability of 1.
         while (!queue.isEmpty()) {
             Pair<Integer, Double> temp = queue.remove();
-            int currNode = temp.getKey();
-            double currProb = temp.getValue();
+            int currNode = temp.key();
+            double currProb = temp.value();
 
             if (costs[currNode] != null) continue;
             costs[currNode] = currProb;
             if (currNode == end) break;
 
             for (Pair<Integer, Double> adjacentNode : graph.get(currNode)) {
-                int adjNode = adjacentNode.getKey();
-                double adjProb = adjacentNode.getValue();
+                int adjNode = adjacentNode.key();
+                double adjProb = adjacentNode.value();
                 if (costs[adjNode] == null) {
                     queue.add(new Pair<>(adjNode, currProb * adjProb));
                 }

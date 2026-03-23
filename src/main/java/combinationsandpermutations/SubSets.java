@@ -29,7 +29,7 @@ public class SubSets {
 
         List<List<Integer>> result= new ArrayList<>();
         Arrays.sort(nums);
-        //subsetsWithDupUtil(nums, result, new ArrayList<>(), 0);
+        subsetsWithDupUtil(nums, result, new ArrayList<>(), 0);
         dfs(nums,0,result, new ArrayList<>());
         return result;
     }

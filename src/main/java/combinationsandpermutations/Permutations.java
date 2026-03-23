@@ -10,19 +10,19 @@ public class Permutations {
     public List<List<Integer>> permute(int[] nums) {
         if (nums == null || nums.length == 0) return Collections.emptyList();
         List<List<Integer>> result = new ArrayList<>();
-        permuteUtils(nums, result, new ArrayList<>(), new HashSet<>());
+        permuteUtils(nums, result, new ArrayList<>(), new boolean[nums.length]);
 
         return result;
     }
 
-    public void permuteUtils(int[] nums, List<List<Integer>> result, List<Integer> tempList, Set<Integer> set) {
+    public void permuteUtils(int[] nums, List<List<Integer>> result, List<Integer> tempList, boolean[] used) {
 
         if (tempList.size() == nums.length) {
             result.add(new ArrayList<>(tempList));
             return;
         }
 
-        for (int num : nums) {
+        for (int i = 0; i < nums.length; i++) {
 //            1 + (permutations of 2, 3, 4)
 //
 //            2 + (permutations of 1, 3, 4)
@@ -30,12 +30,12 @@ public class Permutations {
 //            3 + (permutations of 1, 2, 4)
 //
 //            4 + (permutations of 1, 2, 3)
-            if (set.contains(num)) continue;
-            tempList.add(num);
-            set.add(num);
-            permuteUtils(nums, result, tempList, set);
-            set.remove(tempList.get(tempList.size() - 1));
-            tempList.remove(tempList.size() - 1);
+            if (used[i]) continue;
+            used[i] = true;
+            tempList.add(nums[i]);
+            permuteUtils(nums, result, tempList, used);
+            used[i] = false;
+            tempList.removeLast();
         }
     }
 
@@ -55,6 +55,8 @@ public class Permutations {
         for (int i = 0; i < nums.length; i++) {
             //[1, 1, 2][1, 2, 1][2, 1, 1]
             //[1, 2, 3][1, 3, 2][2, 1, 3][2, 3, 1][3, 1, 2][3, 2, 1]
+            //Skip duplicates: if this value is same as previous,
+            // AND the previous wasn't used in the CURRENT path, skip it.
             if (used[i] || i > 0 && nums[i] == nums[i - 1] && !used[i - 1]) continue;
             used[i] = true;
             tempList.add(nums[i]);

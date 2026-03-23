@@ -2,10 +2,7 @@ package graph.leetcode.shortestPath;
 
 import graph.leetcode.Pair;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.PriorityQueue;
+import java.util.*;
 
 //https://leetcode.com/problems/minimum-cost-to-convert-string-i/
 // tricky dijkstra
@@ -55,7 +52,7 @@ public class MinCostToConvertString {
     private long[] dijkstra(int startChar, List<int[]>[] adjacencyList) {
         // Priority queue to store characters with their conversion cost, sorted by cost
         PriorityQueue<Pair<Long, Integer>> priorityQueue = new PriorityQueue<>(
-                (e1, e2) -> Long.compare(e1.getKey(), e2.getKey())
+                Comparator.comparingLong(Pair::key)
         );
 
         // Initialize the starting character with cost 0
@@ -68,8 +65,8 @@ public class MinCostToConvertString {
 
         while (!priorityQueue.isEmpty()) {
             Pair<Long, Integer> currentPair = priorityQueue.poll();
-            long currentCost = currentPair.getKey();
-            int currentChar = currentPair.getValue();
+            long currentCost = currentPair.key();
+            int currentChar = currentPair.value();
 
             if (minCosts[currentChar] != -1L && minCosts[currentChar] < currentCost) continue;
 

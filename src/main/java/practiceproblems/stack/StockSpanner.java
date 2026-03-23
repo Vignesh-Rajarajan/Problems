@@ -16,12 +16,12 @@ class StockSpanner {
 
     public int next(int price) {
         int value = 1;
-        while (!stack.isEmpty() && stack.peek().getKey() <= price) {
-            value += stack.pop().getValue();
+        while (!stack.isEmpty() && stack.peek().key() <= price) {
+            value += stack.pop().value();
         }
 
-        stack.push(new Pair(price, value));
+        stack.push(new Pair<>(price, value));
 
-        return stack.peek().getValue();
+        return stack.isEmpty() ? 0 : stack.peek().value();
     }
 }

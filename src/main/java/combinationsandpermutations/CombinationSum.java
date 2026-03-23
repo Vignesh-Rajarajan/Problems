@@ -7,6 +7,8 @@ import java.util.List;
 
 public class CombinationSum {
 
+    Integer[] cache;
+
     public List<List<Integer>> combinationSum(int[] candidates, int target) {
         if (candidates == null || candidates.length == 0) return Collections.emptyList();
         List<List<Integer>> result = new ArrayList<>();
@@ -25,7 +27,7 @@ public class CombinationSum {
         }
 
         for (int i = start; i < candidates.length; i++) {
-            if (target - candidates[i] < 0) break;
+            if (target - candidates[i] < 0) continue;
             tempList.add(candidates[i]);
 
             // The same repeated number may be chosen from candidates unlimited number of times.
@@ -69,7 +71,7 @@ public class CombinationSum {
              *  candidates[i]==candidates[i-1] this will eliminate the duplicate combinations(another [1,8])
              */
             if (i > start && candidates[i] == candidates[i - 1]) continue;
-            if (target - candidates[i] < 0) break;
+            if (target - candidates[i] < 0) continue;
             tempList.add(candidates[i]);
             combinationSumUtil2(candidates, target - candidates[i], result, tempList, i + 1);
             tempList.remove(tempList.size() - 1);
@@ -103,8 +105,6 @@ public class CombinationSum {
         return dp[target];
     }
 
-    Integer[] cache;
-
     public int combinationSum4(int[] nums, int target) {
         return recursionHelper(nums, target, 0, new Integer[target + 1]);
     }
@@ -125,23 +125,42 @@ public class CombinationSum {
     }
 
     public List<List<Integer>> combinationSum3(int k, int n) {
-        List<List<Integer>> result= new ArrayList<>();
-        combinationSumHelper(k,n,new ArrayList<>(), result, 0,1);
+        List<List<Integer>> result = new ArrayList<>();
+        combinationSumHelper(k, n, new ArrayList<>(), result, 0, 1);
         return result;
     }
 
-    public void combinationSumHelper(int k, int n, List<Integer> tempList,  List<List<Integer>> result, int sum, int start){
-        if(sum==n && tempList.size()==k){
+    public void combinationSumHelper(int k, int n, List<Integer> tempList, List<List<Integer>> result, int sum, int start) {
+        if (sum == n && tempList.size() == k) {
             result.add(new ArrayList<>(tempList));
             return;
         }
 
-        for(int i=start;i<=9;i++){
-            sum+=i;
+        for (int i = start; i <= 9; i++) {
+            sum += i;
             tempList.add(i);
-            combinationSumHelper(k,n,tempList,result,sum,i+1);
-            sum-=i;
-            tempList.remove(tempList.size()-1);
+            combinationSumHelper(k, n, tempList, result, sum, i + 1);
+            sum -= i;
+            tempList.remove(tempList.size() - 1);
+        }
+    }
+
+    public List<List<Integer>> combine(int n, int k) {
+        List<List<Integer>> res = new ArrayList<>();
+        List<Integer> temp = new ArrayList<>();
+        dfs(res, temp, k, 0, n);
+        return res;
+    }
+
+    public void dfs(List<List<Integer>> res, List<Integer> temp, int k, int start, int n) {
+        if (temp.size() == k) {
+            res.add(new ArrayList(temp));
+            return;
+        }
+        for (int i = start + 1; i <= n; i++) {
+            temp.add(i);
+            dfs(res, temp, k, i, n);
+            temp.removeLast();
         }
     }
 }
