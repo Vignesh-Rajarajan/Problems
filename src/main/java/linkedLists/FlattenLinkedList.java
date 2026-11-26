@@ -1,4 +1,4 @@
-package practiceproblems;
+package linkedLists;
 
 /**
  * https://www.techiedelight.com/flatten-linked-list/

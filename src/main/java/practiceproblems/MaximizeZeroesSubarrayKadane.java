@@ -6,7 +6,7 @@ package practiceproblems;
  * <p>
  * Problem : flip 1's to 0's so that total no.of 0's in array is maximized
  */
-class FlipMaximizeZeroesSubarrayKadane {
+class MaximizeZeroesSubarrayKadane {
 
     public static int findMaxZeroCount(int[] arr, int n) {
         int zeroCount = 0;

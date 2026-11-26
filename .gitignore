@@ -15,3 +15,6 @@ target/
 Problems.iml
 Problems.ipr
 Problems.iws
+.factorypath
+.classpath
+.settings/

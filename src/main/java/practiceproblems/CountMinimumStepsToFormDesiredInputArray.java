@@ -1,72 +1,60 @@
 package practiceproblems;
 
 /**
- * https://www.geeksforgeeks.org/count-minimum-steps-get-given-desired-array/
+ * Think of this problem like building towers out of Lego bricks,
+ * but you have a "magic wand" that can double the height of every tower you've started building at the same time.
+ * <p>
+ * The Two Rules of the "Game"
+ * Add a brick: You pick one specific tower and add 1 brick. (Cost: 1)
+ * <p>
+ * The Magic Wand: You double the height of every tower currently on the table. (Cost: 1)
+ * <p>
+ * If you want to build towers of heights {2, 3}, you want to use that magic wand as much as possible because it gives you "free" bricks for every tower simultaneously.
+ *
+ * Let's trace {2, 3} intuitively:
+ * Look at the heights: {2, 3}.Is anyone odd? Yes, the 3.
+ * We have to "un-add" that brick.Action: Subtract 1 from 3.Result: {2, 2} (Cost: 1)
+ * Is anyone odd? No, they are both even! This is where we save money.
+ * We "un-double" the whole set.Action: Divide everything by 2.Result: {1, 1} (Cost: 1)
+ * Is anyone odd? Yes, both are. We have to "un-add" bricks from both, one by one.Action: Subtract 1 from the first 1, then subtract 1 from the second 1.
+ * Result: {0, 0} (Cost: 2)Total Cost: $1 + 1 + 2 = 4$.
  */
 
 // unsolved
 class CountMinimumStepsToFormDesiredInputArray {
-    static int arr[] = new int[]{16, 16, 16};
+    public static int countMinOperations(int[] target) {
+        int totalIncrements = 0;
+        int maxDoubles = 0;
 
-    // Returns count of minimum operations to covert a
-    // zero array to arr array with increment and
-    // doubling operations.
-    // This function computes count by doing reverse
-    // steps, i.e., convert arr to zero array.
-    static int countMinOperations(int n) {
-        // Initialize result (Count of minimum moves)
-        int result = 0;
+        for (int num : target) {
+            int currentDoubles = 0;
 
-        // Keep looping while all elements of arr
-        // don't become 0.
-        while (true) {
-            // To store count of zeroes in current
-            // arr array
-            int zero_count = 0;
-
-            int i; // To find first odd element
-            for (i = 0; i < n; i++) {
-                // If odd number found
-                if (arr[i] % 2 == 1) {
-                    break;
+            while (num > 0) {
+                // If the number is odd, it requires an increment operation.
+                // (Using bitwise AND to check if the last bit is 1)
+                if ((num & 1) == 1) {
+                    totalIncrements++;
+                    num--;
                 }
 
-                // If 0, then increment zero_count
-                else if (arr[i] == 0) {
-                    zero_count++;
+                // If still greater than 0, we can perform a doubling operation.
+                if (num > 0) {
+                    num >>= 1; // Bitwise shift right is equivalent to num / 2
+                    currentDoubles++;
                 }
             }
-
-            // All numbers are 0
-            if (zero_count == n) {
-                return result;
-            }
-
-            // All numbers are even
-            if (i == n) {
-                // Divide the whole array by 2
-                // and increment result
-                for (int j = 0; j < n; j++)
-                    arr[j] = arr[j] / 2;
-                result++;
-            }
-
-            // Make all odd numbers even by subtracting
-            // one and increment result.
-            for (int j = i; j < n; j++) {
-                if (arr[j] % 2 == 1) {
-                    arr[j]--;
-                    result++;
-                }
-            }
+            // The global doubling count is limited by the largest number's "depth"
+            maxDoubles = Math.max(maxDoubles, currentDoubles);
         }
+
+        return totalIncrements + maxDoubles;
     }
 
     public static void main(String[] args) {
 
-        System.out.println(
-                "Minimum number of steps required to \n" + "get the given target array is " + countMinOperations(
-                        arr.length));
+        int[] arr = {16, 16, 16};
+        int n = arr.length;
+        System.out.println(countMinOperations(arr)); // Output: 3
 
     }
 } 

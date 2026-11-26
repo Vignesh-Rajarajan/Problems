@@ -3,24 +3,7 @@ package practiceproblems;
 import java.util.List;
 
 /*
-Thoughts:
-As hint indicates: use 2 pointers to hold position.
-Use hasNext to validate (x,y)  and move x.
-Use next() to return (x,y) and move it(regardless of correctness, which is determined by hasNext())
-
-Implement an iterator to flatten a 2d vector.
-
-For example,
-Given 2d vector =
-
-[
-  [1,2],
-  [3],
-  [4,5,6]
-]
-By calling next repeatedly until hasNext returns false, 
-the order of elements returned by next should be: [1,2,3,4,5,6].
-
+https://algo.monster/liteproblems/251
 Understand the problem:
 The question itself is very easy to solve. Just several corner cases need to think of:
   -- What if the 2d vector contains empty arrays, e.g. [ ], [ ], 1 2 3 ? In this case, the next() should not output anything, but the return type is int. There the hasNext() should be more complicated in which it handles this situation.
@@ -41,6 +24,9 @@ public class Flatten2DVector {
     }
 
     public int next() {
+        if (!hasNext()) {
+            return -1;
+        }
         int rst = list.get(x).get(y);
         // when y(column) reaches end increment row(x) and reset y
         if (y + 1 >= list.get(x).size()) {

@@ -2,44 +2,55 @@ package practiceproblems;
 
 import trees.TreeNode;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.LinkedList;
+import java.util.Queue;
+
 /**
  * https://leetcode.com/problems/cousins-in-binary-tree
  */
 public class BinaryTreeCousins {
-
     public boolean isCousins(TreeNode root, int x, int y) {
+        NodeInfo xInfo = null;
+        NodeInfo yInfo = null;
 
-        Deque<TreeNode> queue = new ArrayDeque<>();
-        queue.offer(root);
+        Queue<NodeInfo> queue = new LinkedList<>();
+        queue.offer(new NodeInfo(root, null, 0));
 
         while (!queue.isEmpty()) {
-            int n = queue.size();
-            boolean xFound = false;
-            boolean yFound = false;
+            NodeInfo current = queue.poll();
 
-            for (int i = 0; i < n; i++) {
-                TreeNode temp = queue.poll();
+            // Record info if we find x or y
+            if (current.node.val == x) xInfo = current;
+            if (current.node.val == y) yInfo = current;
 
-                if (temp.left != null && temp.right != null) {
-                    if (temp.left.val == x && temp.right.val == y) return false;
-                    if (temp.left.val == y && temp.right.val == x) return false;
-                }
+            // Optimization: If both are found, we can stop searching
+            if (xInfo != null && yInfo != null) break;
 
-                if (temp.val == x) xFound = true;
-                if (temp.val == y) yFound = true;
-
-                if (temp.left != null)
-                    queue.addLast(temp.left);
-                if (temp.right != null)
-                    queue.addLast(temp.right);
+            if (current.node.left != null) {
+                queue.offer(new NodeInfo(current.node.left, current.node, current.depth + 1));
             }
-
-            if (xFound && yFound) return true;
-            if (yFound || xFound) return false;
+            if (current.node.right != null) {
+                queue.offer(new NodeInfo(current.node.right, current.node, current.depth + 1));
+            }
         }
 
-        return true;
+        // Final check based on the definition of cousins:
+        // 1. Same depth
+        // 2. Different parents
+        return xInfo != null && yInfo != null &&
+                xInfo.depth == yInfo.depth &&
+                xInfo.parent != yInfo.parent;
+    }
+
+    class NodeInfo {
+        TreeNode node;
+        TreeNode parent;
+        int depth;
+
+        NodeInfo(TreeNode node, TreeNode parent, int depth) {
+            this.node = node;
+            this.parent = parent;
+            this.depth = depth;
+        }
     }
 }

@@ -9,58 +9,9 @@ import java.util.Set;
  * https://www.interviewbit.com/problems/first-non-repeating-character-in-a-stream-of-characters/
  */
 public class FirstNonRepeatingCharacterStream {
-    Set<String> isSeen = new HashSet<>();
-    DLList linkedList = new DLList();
-    Map<String, Node> map = new HashMap<>();
-
-    public String solve(String A) {
-        StringBuilder sb = new StringBuilder();
-        for (String s : A.split("")) {
-            sb.append(uniqueStream(s));
-        }
-        return sb.toString();
-    }
-
-    public String uniqueStream(String A) {
-        Node node = new Node(A);
-
-        if (isSeen.contains(A) && map.get(A) != null) {
-            Node temp = map.get(A);
-            linkedList.remove(temp);
-            map.put(A, null);
-        } else if (!isSeen.contains(A)) {
-            isSeen.add(A);
-            linkedList.add(node);
-            map.put(A, node);
-        }
-
-        return linkedList.head.next.val;
-    }
-
-    /**
-     * tricky inner loop
-     */
-    public String solveEfficient(String A) {
-        // we can use two pointer approach to solve this problem.
-        // First count the occurences of the characters in the stream in the charCounts array
-        int[] charCounts = new int[26];
-        // Keep a start pointer at the start index which will denote the first non-repeating character, if any
-        int j = 0;
-        char[] charArr = A.toCharArray();
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < charArr.length; i++) {
-            // increment the count of the current character
-            charCounts[charArr[i] - 'a']++;
-            // move the start pointer ahead either till the current index
-            // or until we see another non-repeating character
-            while (j < i && charCounts[charArr[j] - 'a'] > 1) j++;
-            // If the character at start index is a non repeating character, add it the string otherwise add '#''
-            if (charCounts[charArr[j] - 'a'] == 1) sb.append(charArr[j]);
-            else sb.append('#');
-        }
-
-        return sb.toString();
-    }
+    private final Set<Character> repeated = new HashSet<>();
+    private final Map<Character, Node> charToNodeMap = new HashMap<>();
+    private final DoublyLinkedList dll = new DoublyLinkedList();
 
     public static void main(String[] args) {
         String vals = "jpxvxivxkkthvpqhhhjuzhkegnzqriokhsgea";
@@ -68,40 +19,126 @@ public class FirstNonRepeatingCharacterStream {
         System.out.println("ans:: " + solution.solveEfficient(vals));
     }
 
-    class DLList {
-        Node head;
-        Node tail;
+    public String solve(String stream) {
+        StringBuilder result = new StringBuilder();
 
-        public DLList() {
-            head = new Node("#");
-            tail = new Node("#");
+        for (char c : stream.toCharArray()) {
+            processCharacter(c);
+
+            // If list is empty, append '#' or a placeholder;
+            // otherwise, the head of the DLL is our first non-repeater.
+            result.append(dll.isEmpty() ? "#" : dll.getHeadValue());
+        }
+
+        return result.toString();
+    }
+
+    private void processCharacter(char c) {
+        // Case 1: Character has appeared more than twice (already handled)
+        if (repeated.contains(c)) {
+            return;
+        }
+
+        // Case 2: Character is repeating for the first time
+        if (charToNodeMap.containsKey(c)) {
+            dll.remove(charToNodeMap.get(c));
+            charToNodeMap.remove(c);
+            repeated.add(c);
+        }
+        // Case 3: Character is brand new
+        else {
+            Node newNode = dll.addLast(c);
+            charToNodeMap.put(c, newNode);
+        }
+    }
+
+    /**
+     * A = "abacaba"
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * | Step | Char | Tally (charCounts)  | Index (j) | Action Taken                      | Result  |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * |  0   |  a   | a:1                 |  0 (a)    | 'a' is unique; j stays at 0.      | a       |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * |  1   |  b   | a:1, b:1            |  0 (a)    | 'a' is still unique; j stays.     | aa      |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * |  2   |  a   | a:2, b:1            |  1 (b)    | 'a' repeated! j moves to index 1. | aab     |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * |  3   |  c   | a:2, b:1, c:1       |  1 (b)    | 'b' is unique; j stays at 1.      | aabb    |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * |  4   |  a   | a:3, b:1, c:1       |  1 (b)    | 'b' is unique; j stays at 1.      | aabbb   |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * |  5   |  b   | a:3, b:2, c:1       |  3 (c)    | 'b' repeated! j moves to index 3. | aabbbc  |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     * |  6   |  a   | a:4, b:2, c:1       |  3 (c)    | 'c' is unique; j stays at 3.      | aabbbcc |
+     * +------+------+---------------------+-----------+-----------------------------------+---------+
+     */
+    public String solveEfficient(String A) {
+        int[] counts = new int[26];
+        int firstUniqueIdx = 0; // The 'j' pointer
+        char[] chars = A.toCharArray();
+        StringBuilder result = new StringBuilder();
+
+        for (int i = 0; i < chars.length; i++) {
+            // 1. Record the new arrival
+            counts[chars[i] - 'a']++;
+
+            // 2. Move the 'spotlight' forward if the current candidate is no longer unique
+            // We also move it if the spotlight is pointing at a character that hasn't appeared yet
+            while (firstUniqueIdx <= i && counts[chars[firstUniqueIdx] - 'a'] > 1) {
+                firstUniqueIdx++;
+            }
+
+            // 3. Check if the spotlight found a valid candidate
+            if (firstUniqueIdx <= i) {
+                result.append(chars[firstUniqueIdx]);
+            } else {
+                result.append('#');
+            }
+        }
+
+        return result.toString();
+    }
+
+    private static class Node {
+        char val;
+        Node prev, next;
+
+        Node(char val) {
+            this.val = val;
+        }
+    }
+
+    private static class DoublyLinkedList {
+        private final Node head = new Node('0'); // Dummy head
+        private final Node tail = new Node('0'); // Dummy tail
+
+        DoublyLinkedList() {
             head.next = tail;
             tail.prev = head;
         }
 
-        public void add(Node node) {
-            Node prev = tail.prev;
-            prev.next = node;
-            node.prev = prev;
+        Node addLast(char val) {
+            Node newNode = new Node(val);
+            Node last = tail.prev;
 
-            node.next = tail;
-            tail.prev = node;
+            last.next = newNode;
+            newNode.prev = last;
+            newNode.next = tail;
+            tail.prev = newNode;
+            return newNode;
         }
 
-        public void remove(Node temp) {
-            Node next = temp.next;
-            temp.prev.next = next;
-            next.prev = temp.prev;
+        void remove(Node node) {
+            node.prev.next = node.next;
+            node.next.prev = node.prev;
         }
-    }
 
-    class Node {
-        Node prev;
-        Node next;
-        String val;
+        char getHeadValue() {
+            return head.next.val;
+        }
 
-        public Node(String val) {
-            this.val = val;
+        boolean isEmpty() {
+            return head.next == tail;
         }
     }
 }

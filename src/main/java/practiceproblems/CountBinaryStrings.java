@@ -2,27 +2,27 @@ package practiceproblems;
 
 /**
  * https://leetcode.com/problems/count-binary-substrings
- *  tricky
+ * tricky
  */
 public class CountBinaryStrings {
 
-    /**
-     * The problem can be solved by observing the examples carefully -
-     * 1. 0011
-     * In this string, consecutive count of binary characters are [2, 2]. We can form a total of 2 substrings.
-     * 2. 00011
-     * In this string, consecutive count of binary characters are [3, 2]. Still, we can only form 2 substrings.
-     * 3. 000111
-     * Here, consecutive count of binary characters are as - [3,3]. Now, we can form 3 substrings.
-     * 4. 00011100
-     * Consecutive count of binary characters are - [3,3,2]. We can form 3 substrings with the first 2 groups of zeros and ones.
-     * Then we can form 2 substrings with the latter 2 groups. So, a total of 5 substrings.
-     * 5. 00011100111
-     * Consecutive count - [3,3,2,3]. Substrings formed - 3 + 2 + 2 = 7
-     * We can observe from the above examples that our final count will only depend on the consecutive counts of binary characters.
-     * With each two groups of consecutive characters, the number of substrings that can be formed
-     * will be minimum of count among the two groups.
-     */
+    //The "Group" Visualization
+    //Instead of a string of 1s and 0s, think of the string as a sequence of group lengths.
+    //For example, if s = "000111100":
+    //Group 1: Three 0s (Length = 3)
+    //Group 2: Four 1s (Length = 4)
+    //Group 3: Two 0s (Length = 2)
+    //The string can be represented by the array of counts: [3, 4, 2].
+    //Why Math.min(prevCount, currCount)?
+    //If you have two adjacent groups, the number of valid substrings you can form
+    // between them is limited by the smaller group.
+    //Looking at the transition between Group 1 (size 3) and Group 2 (size 4):
+    //000 and 1111
+    //You can pick 01 (1 pair)
+    //You can pick 0011 (2 pairs)
+    //You can pick 000111 (3 pairs)
+    //You cannot pick 0001111 because you only have three 0s.
+    //Therefore, the number of valid substrings formed by two adjacent groups is exactly Math.min(3, 4) = 3.
     public int countBinarySubstrings(String s) {
 
         int i = 1;
@@ -31,18 +31,14 @@ public class CountBinaryStrings {
         int result = 0;
 
         while (i < s.length()) {
-
             if (s.charAt(i - 1) != s.charAt(i)) {
-                /**
-                 * s[i] != s[i - 1] :Whenever current character is not equal to previous -
-                 * We know that we atleast have group of 2 different characters having consecutiveCount >= 1.
-                 * The number of substrings that can be formed from these would be equal to minimum of currentConsecutiveCount & prevConsecutiveCount.
-                 * So just add that amount to ans. Now prevConsecutiveCount will become equal to
-                 * currentConsecutiveCount and reset the currentConsecutiveCount to 1.
-                 */
-                result += Math.min(prevCount, currCount);
-                prevCount = currCount;
-                currCount = 1;
+
+                //Group 1 (e.g., "000"): currCount becomes 3.
+                //Switch occurs: result += Math.min(0, 3).
+                //The Result: 0. This is correct because you can't form a "0 and 1" substring with only "000".
+                result += Math.min(prevCount, currCount); // 1. Calculate matches for the TWO groups we just finished
+                prevCount = currCount;                   // 2. Current group becomes the "old" group
+                currCount = 1;                           // 3. Start counting the new group from 1
             } else {
                 //s[i] == s[i - 1] : When current character is equal to previous - just increment the current consecutive count.
                 currCount++;
@@ -61,7 +57,7 @@ public class CountBinaryStrings {
         int t = 0;
         groups[0] = 1;
         for (int i = 1; i < s.length(); i++) {
-            if (s.charAt(i-1) != s.charAt(i)) {
+            if (s.charAt(i - 1) != s.charAt(i)) {
                 groups[++t] = 1;
             } else {
                 groups[t]++;
@@ -70,7 +66,7 @@ public class CountBinaryStrings {
 
         int ans = 0;
         for (int i = 1; i <= t; i++) {
-            ans += Math.min(groups[i-1], groups[i]);
+            ans += Math.min(groups[i - 1], groups[i]);
         }
         return ans;
     }

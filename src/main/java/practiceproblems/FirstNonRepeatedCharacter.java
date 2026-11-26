@@ -1,5 +1,6 @@
 package practiceproblems;
 
+//https://leetcode.com/problems/first-unique-character-in-a-string/description/
 public class FirstNonRepeatedCharacter {
     public static int firstUniqChar(String s) {
         int freq[] = new int[26];

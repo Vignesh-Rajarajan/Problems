@@ -26,7 +26,7 @@ public class ValidBinaryStrings {
             return;
         }
 
-        if (sb.length() == 0 || sb.charAt(sb.length() - 1) == '1') {
+        if (sb.isEmpty() || sb.charAt(sb.length() - 1) == '1') {
             sb.append("0");  // We can only append 0 if previous char was 1
             dfs(result, sb, n);
             sb.deleteCharAt(sb.length() - 1);

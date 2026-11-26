@@ -6,15 +6,7 @@ import java.util.List;
 
 /**
  * tricky substring
- *
- * Given a string s containing only digits,
- * return all possible valid IP addresses that can be obtained from s.
- * You can return them in any order.
- * <p>
- * A valid IP address consists of exactly four integers,
- * each integer is between 0 and 255, separated by single dots and cannot have leading zeros.
- * For example, "0.1.2.201" and "192.168.1.1" are valid IP addresses and "0.011.255.245",
- * "192.168.1.312" and "192.168@1.1" are invalid IP addresses.
+ * https://leetcode.com/problems/restore-ip-addresses/
  */
 
 public class RestoreIpAddresses {
@@ -47,7 +39,7 @@ public class RestoreIpAddresses {
         if (part == null || part.length() > 3)
             return false;
 
-        if (part.charAt(0) == '0' && part.length() > 1)
+        if (part.length() > 1 && part.charAt(0) == '0')
             return false;
 
         int address = Integer.parseInt(part);
@@ -55,25 +47,38 @@ public class RestoreIpAddresses {
         return address >= 0 && address <= 255;
     }
 
-    public List<String> restoreIpAddressesRecur(String s) {
-        List<String> ans = new ArrayList<>();
-        if (s.length() < 4 || s.length() > 12) return ans;
-        restore(s, ans, "", 0);
-        return ans;
+    public List<String> restoreIpAddressesDFS(String s) {
+        List<String> result = new ArrayList<>();
+        backtrack(s, 0, new ArrayList<>(), result);
+        return result;
     }
 
-    private void restore(String s, List<String> ans, String restored, int count) {
-        if (count == 4) {
-            if (s.isEmpty()) ans.add(restored);
+    private void backtrack(String s, int start, List<String> current, List<String> result) {
+        // Base case: If we have 4 parts and used all characters
+        if (current.size() == 4) {
+            if (start == s.length()) {
+                result.add(String.join(".", current));
+            }
             return;
         }
 
-        for (int i = 1; i <= Math.min(3, s.length()); i++) {
-            String sec = s.substring(0, i);
-            if ((sec.length() > 1 && sec.charAt(0) == '0') || (sec.length() == 3 && Integer.parseInt(sec) > 255))
-                continue;
-            restore(s.substring(i), ans, restored + sec + (count < 3 ? "." : ""), count + 1);
-        }
+        // Try segments of length 1, 2, and 3
+        for (int len = 1; len <= 3; len++) {
+            if (start + len > s.length()) break;
 
+            String segment = s.substring(start, start + len);
+
+            // Validation:
+            // 1. No leading zeros (unless the segment is just "0")
+            // 2. Value must be <= 255
+            if ((segment.startsWith("0") && segment.length() > 1) ||
+                    (len == 3 && Integer.parseInt(segment) > 255)) {
+                continue;
+            }
+
+            current.add(segment);
+            backtrack(s, start + len, current, result);
+            current.removeLast(); // Backtrack
+        }
     }
 }

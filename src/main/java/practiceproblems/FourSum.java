@@ -1,33 +1,21 @@
 package practiceproblems;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * https://leetcode.com/problems/4sum-ii/
- * Given four lists A, B, C, D of integer values,
- * compute how many tuples (i, j, k, l) there are such that A[i] + B[j] + C[k] + D[l] is zero.
- * To make problem a bit easier, all A, B, C, D have same length of N where 0 ≤ N ≤ 500.
- * All integers are in the range of -228 to 228 - 1 and the result is guaranteed to be at most 231 - 1.
- * <p>
- * Input:
- * A = [ 1, 2]
- * B = [-2,-1]
- * C = [-1, 2]
- * D = [ 0, 2]
- * <p>
- * Output:
- * 2
- * <p>
- * Explanation:
- * The two tuples are:
- * 1. (0, 0, 0, 1) -> A[0] + B[0] + C[0] + D[1] = 1 + (-2) + (-1) + 2 = 0
- * 2. (1, 1, 0, 0) -> A[1] + B[1] + C[0] + D[0] = 2 + (-1) + (-1) + 0 = 0
  */
 public class FourSum {
+
+    public static void main(String[] args) {
+        int[] A = {1, 2};
+        int[] B = {-2, -1};
+        int[] C = {-1, 2};
+        int[] D = {0, 2};
+
+        FourSum fs = new FourSum();
+        fs.fourSumCount(A, B, C, D);
+    }
 
     public int fourSumCount(int[] A, int[] B, int[] C, int[] D) {
         Map<Integer, Integer> sumMap = new HashMap<>();
@@ -56,50 +44,43 @@ public class FourSum {
     }
 
     public List<List<Integer>> fourSum(int[] nums, int target) {
-        List<List<Integer>> result = new ArrayList<>();
+        List<List<Integer>> res = new ArrayList<>();
+        int n = nums.length;
         Arrays.sort(nums);
 
-        for (int i = 0; i < nums.length; i++) {
-            if (i != 0 && nums[i] == nums[i - 1]) {
-                continue;
-            }
-            for (int j = i + 1; j < nums.length; j++) {
-                if (j != i + 1 && nums[j] == nums[j - 1]) {
-                    continue;
-                }
-                int temp = nums[i] + nums[j];
-                int k = j + 1;
-                int l = nums.length - 1;
-                while (k < l) {
-                    if (target == temp + nums[k] + nums[l]) {
-                        result.add(Arrays.asList(nums[i], nums[j], nums[k], nums[l]));
-                        k++;
-                        l--;
-                        while (k < l && nums[k] == nums[k - 1]) k++;
-                        while (k < l && nums[l] == nums[l + 1]) l--;
+        //Loop Constraints: Changed the outer loops to i < n - 3 and j < n - 2.
+        // It doesn't change the Big O,
+        // but it's logically cleaner since you need at least 4 and 3 elements remaining respectively.
+        //If your array has a length of $n = 6$ (indices 0 to 5):
+        // The first pointer ($i$): If $i$ reaches index 4, you only have two numbers left (indices 4 and 5).
+        // You can't possibly find a quadruplet starting there.
+        // By setting the limit to i < n - 3, the loop stops after $i$ hits index 2.
+        // This ensures there are at least three more slots available ($j$, $left$, and $right$) to complete the set.
+        for (int i = 0; i < n - 3; i++) {
+            if (i > 0 && nums[i] == nums[i - 1]) continue; // Skip duplicates for i
 
-                    } else if (target > temp + nums[k] + nums[l]) {
-                        k++;
-                        while (k < l && nums[k] == nums[k - 1]) k++;
+            for (int j = i + 1; j < n - 2; j++) {
+                if (j > i + 1 && nums[j] == nums[j - 1]) continue; // Skip duplicates for j
 
+                int left = j + 1;
+                int right = n - 1;
+
+                while (left < right) {
+                    // Use long to prevent overflow when target is large or numbers are near INT_MAX
+                    long sum = (long) nums[i] + nums[j] + nums[left] + nums[right];
+
+                    if (sum == target) {
+                        res.add(Arrays.asList(nums[i], nums[j], nums[left], nums[right]));
+                        while (left < right && nums[left] == nums[++left]) ;  // Move and skip dups
+                        while (left < right && nums[right] == nums[--right]) ; // Move and skip dups
+                    } else if (sum < target) {
+                        left++;
                     } else {
-                        l--;
-                        while (k < l && nums[l] == nums[l + 1]) l--;
+                        right--;
                     }
                 }
             }
         }
-
-        return result;
-    }
-
-    public static void main(String[] args) {
-        int[] A = {1, 2};
-        int[] B = {-2, -1};
-        int[] C = {-1, 2};
-        int[] D = {0, 2};
-
-        FourSum fs = new FourSum();
-        fs.fourSumCount(A, B, C, D);
+        return res;
     }
 }

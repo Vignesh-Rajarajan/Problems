@@ -4,29 +4,28 @@ package practiceproblems;
  * https://leetcode.com/problems/sort-colors/
  */
 class DutchNationalFlag {
-    public void sortColors(int[] arr) {
-        if (arr.length == 0) {
-            return;
-        }
-        int low = 0;
-        int mid = 0;
-        int high = arr.length - 1;
+    public void sortColors(int[] nums) {
+        // Pointer for where the next Red (0) should go
+        int nextRed = 0;
 
-        while (mid <= high) {
-            if (arr[mid] == 0) {
-                //whatever comes from the low index has already been processed,
-                // so it's safe to increment both low and mid
-                swap(arr, low, mid);
-                low++;
-                mid++;
-            } else if (arr[mid] == 1) {
-                mid++;
-            } else {
-                swap(arr, mid, high);
-                //The reason we don't increment mid in this case is that after the swap,
-                // we're not sure what value is now at arr[mid].
-                // It could be 0, 1, or 2. We need to examine this new value in the next iteration.
-                high--;
+        // Pointer for where the next Blue (2) should go
+        int nextBlue = nums.length - 1;
+
+        // The explorer/scanner moving through the array
+        int current = 0;
+
+        while (current <= nextBlue) {
+            if (nums[current] == 0) {
+                swap(nums, current, nextRed);
+                nextRed++;
+                current++;
+            } else if (nums[current] == 1) {
+                // White is already in the "middle," just skip it
+                current++;
+            } else { // nums[current] == 2
+                swap(nums, current, nextBlue);
+                nextBlue--;
+                // Stay at 'current' to inspect the mystery swap
             }
         }
     }

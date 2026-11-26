@@ -1,61 +1,48 @@
 package strings.parentheses;
 
-// Given a string of numbers and operators, 
-// return all possible results from computing all the different possible ways to group numbers 
-// and operators. The valid operators are +, - and *.
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
-import java.util.*;
-
-// Input: "2*3-4*5"
-// Output: [-34, -14, -10, -10, 10]
-// Explanation: 
-// (2*(3-(4*5))) = -34 
-// ((2*3)-(4*5)) = -14 
-// ((2*(3-4))*5) = -10 
-// (2*((3-4)*5)) = -10 
-// (((2*3)-4)*5) = 10
+//https://leetcode.com/problems/different-ways-to-add-parentheses/
 public class DifferentWaysToAddParenthesis {
-    public List<Integer> diffWaysToCompute(String input) {
-        if (input == null) return Collections.emptyList();
+    // Memoization map to store results of previously calculated expressions
+    private Map<String, List<Integer>> memo = new HashMap<>();
 
-        Map<String, List<Integer>> map = new HashMap<>();
-        return bfsHelper(input, map);
-
-    }
-
-    public List<Integer> bfsHelper(String input, Map<String, List<Integer>> map) {
-
-        if (map.containsKey(input)) {
-            return map.get(input);
+    public List<Integer> diffWaysToCompute(String expression) {
+        // If we've seen this expression before, return the cached result
+        if (memo.containsKey(expression)) {
+            return memo.get(expression);
         }
 
-        List<Integer> result = new ArrayList<>();
-        if (!input.contains("+") && !input.contains("-") && !input.contains("*")) {
-            result.add(Integer.parseInt(input));
-        } else {
-            // Split input string into two parts and solve them recursively
-            // for ex input = 2*3-4 output=2,-2
-            // 2* | 3-4 => this right and left expression returns a list
-            // 2*3| -4 => this right and left expression returns another list
-            for (int i = 0; i < input.length(); i++) {
-                if (!Character.isDigit(input.charAt(i))) {
-                    List<Integer> firstList = bfsHelper(input.substring(0, i), map);
-                    List<Integer> secondList = bfsHelper(input.substring(i + 1), map);
-                    for (int first : firstList) {
-                        for (int second : secondList) {
-                            if (input.charAt(i) == '+') {
-                                result.add(first + second);
-                            } else if (input.charAt(i) == '-') {
-                                result.add(first - second);
-                            } else {
-                                result.add(first * second);
-                            }
-                        }
+        List<Integer> results = new ArrayList<>();
+
+        for (int i = 0; i < expression.length(); i++) {
+            char c = expression.charAt(i);
+
+            // If the character is an operator, split and solve recursively
+            if (c == '+' || c == '-' || c == '*') {
+                List<Integer> left = diffWaysToCompute(expression.substring(0, i));
+                List<Integer> right = diffWaysToCompute(expression.substring(i + 1));
+
+                for (int l : left) {
+                    for (int r : right) {
+                        if (c == '+') results.add(l + r);
+                        else if (c == '-') results.add(l - r);
+                        else results.add(l * r);
                     }
                 }
             }
         }
-        map.put(input, result);
-        return result;
+
+        // Base case: If no operators were found, the expression is just a number
+        if (results.isEmpty()) {
+            results.add(Integer.parseInt(expression));
+        }
+
+        // Cache the result before returning
+        memo.put(expression, results);
+        return results;
     }
 }

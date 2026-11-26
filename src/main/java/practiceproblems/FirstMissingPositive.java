@@ -11,28 +11,39 @@ import java.util.Set;
  */
 public class FirstMissingPositive {
 
-    public int firstMissingPositive(int[] A) {
-        int i = 0;
-        while (i < A.length) {
-            // same cyclic sort, as missing numbers
-            if (A[i] == i + 1 || A[i] <= 0 || A[i] > A.length) {
-                i++;
-            } else if (A[A[i] - 1] != A[i]) {
-                swap(A, i, A[i] - 1);
-            } else {
-                i++;
-            }
-        }
-        i = 0;
-        while (i < A.length && A[i] == i + 1)
-            i++;
-        return i + 1;
+    public static void main(String[] args) {
+        int[] arr = {3, 4, -1, 1};
+        FirstMissingPositive fmp = new FirstMissingPositive();
+        System.out.println(fmp.firstMissingPositive(arr));
+        System.out.println(fmp.firstMissingPositiveWithExtraSpace(arr));
     }
 
-    private void swap(int[] A, int i, int j) {
-        int temp = A[i];
-        A[i] = A[j];
-        A[j] = temp;
+    public int firstMissingPositive(int[] nums) {
+        int n = nums.length;
+
+        // 1. Cyclic Sort: Move each valid integer to its correct index
+        for (int i = 0; i < n; i++) {
+            //nums[i] > 0 && nums[i] <= n outliers can be skipped
+            while (nums[i] > 0 && nums[i] <= n && nums[nums[i] - 1] != nums[i]) {
+                swap(nums, i, nums[i] - 1);
+            }
+        }
+
+        // 2. Find the first index that doesn't match its value
+        for (int i = 0; i < n; i++) {
+            if (nums[i] != i + 1) {
+                return i + 1;
+            }
+        }
+
+        // 3. If all numbers 1 to n are present, return n + 1
+        return n + 1;
+    }
+
+    private void swap(int[] nums, int i, int j) {
+        int temp = nums[i];
+        nums[i] = nums[j];
+        nums[j] = temp;
     }
 
     public int firstMissingPositiveWithExtraSpace(int[] nums) {
@@ -55,43 +66,39 @@ public class FirstMissingPositive {
         return -1;
     }
 
-    public List<Integer> findKMissingPositiveNumberOfSizeK(int[] A, int k) {
+    public List<Integer> findKMissingPositive(int[] A, int k) {
+        int n = A.length;
         int i = 0;
-        while (i < A.length) {
-            // same cyclic sort, as missing numbers
-            if (A[i] == i + 1 || A[i] <= 0 || A[i] > A.length) {
-                i++;
-            } else if (A[A[i] - 1] != A[i]) {
+
+        // 1. Cyclic Sort: Place numbers in their correct positions (1 at index 0, etc.)
+        while (i < n) {
+            if (A[i] > 0 && A[i] <= n && A[A[i] - 1] != A[i]) {
                 swap(A, i, A[i] - 1);
             } else {
                 i++;
             }
         }
 
-        List<Integer> missingNumber = new ArrayList<>();
-        Set<Integer> additionalNumber = new HashSet<>();
+        List<Integer> missingNumbers = new ArrayList<>();
+        Set<Integer> extraNumbers = new HashSet<>();
 
-        i = 0;
-        while (i < A.length && missingNumber.size() < k) {
-            if (i + 1 != A[i]) {
-                missingNumber.add(i + 1);
-                additionalNumber.add(A[i]);
+        // 2. Find missing numbers within the range [1, n]
+        for (i = 0; i < n && missingNumbers.size() < k; i++) {
+            if (A[i] != i + 1) {
+                missingNumbers.add(i + 1);
+                extraNumbers.add(A[i]); // Store the "wrong" number to skip it later
             }
         }
 
-        for (i = 1; missingNumber.size() < k; i++) {
-            if (!additionalNumber.contains(i + A.length)) {
-                missingNumber.add(i + A.length);
+        // 3. Find remaining missing numbers outside the range [1, n]
+        for (int j = 1; missingNumbers.size() < k; j++) {
+            int candidate = n + j;
+            // Only add if this candidate wasn't already seen inside the array
+            if (!extraNumbers.contains(candidate)) {
+                missingNumbers.add(candidate);
             }
         }
 
-        return missingNumber;
-    }
-
-    public static void main(String[] args) {
-        int[] arr = {3, 4, -1, 1};
-        FirstMissingPositive fmp = new FirstMissingPositive();
-        System.out.println(fmp.firstMissingPositive(arr));
-        System.out.println(fmp.firstMissingPositiveWithExtraSpace(arr));
+        return missingNumbers;
     }
 }

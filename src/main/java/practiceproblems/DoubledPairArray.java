@@ -54,12 +54,27 @@ public class DoubledPairArray {
 
             if (map.get(elem) == 0) continue;
 
+            //Intuition: Imagine the array is [-3, -1, 2, 4].
+            // The code starts at -3.Because we are moving from most negative to least negative,
+            // -3 must be the "double" of some other number to be part of a pair.
+            // But for -3 to be the "double" (2x), the original number x would have to be -1.5.
+            // Since we only have integers, an odd negative number can never have a valid partner "closer to zero."
+            //For positive numbers, we are moving from smallest to largest, so we look for x * 2.
+            // You can always double a positive odd number (e.g., 3 to 6).
             if (elem < 0 && elem % 2 != 0) return false;
 
+            /*
+             * For each element, determine the required pair:
+             * - If negative, move toward zero: pair is elem / 2
+             *   Example: -4 pairs with -2
+             * - If positive, move away from zero: pair is elem * 2
+             *   Example: 2 pairs with 4
+             */
             int value = elem < 0 ? elem / 2 : elem * 2;
 
             if (map.getOrDefault(value, 0) == 0) return false;
 
+            // already found a pair, decrease the count of both elements in the map
             map.put(elem, map.get(elem) - 1);
             map.put(value, map.get(value) - 1);
 

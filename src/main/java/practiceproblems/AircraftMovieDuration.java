@@ -24,39 +24,39 @@ public class AircraftMovieDuration {
         System.out.println(Arrays.toString(get2SumClosest(movie_duration3, d3 - 30)));
     }
 
-    private static int[] get2SumClosest(int[] movie_duration, int d) {
-        // we need to preserve the input order before sorting
-        //Noticed simply using hashmap<value, index> does not work if you need to return the index of same value,
-        // we need to track all index with same value.
-        Map<Integer, List<Integer>> map = new HashMap<>();
-        for (int i = 0; i < movie_duration.length; i++) {
-            map.putIfAbsent(movie_duration[i], new ArrayList<>());
-            map.get(movie_duration[i]).add(i);
+    private static int[] get2SumClosest(int[] durations, int limit) {
+        int n = durations.length;
+        // Step 1: Pair durations with original indices to preserve them after sorting
+        int[][] movies = new int[n][2];
+        for (int i = 0; i < n; i++) {
+            movies[i][0] = durations[i]; // duration
+            movies[i][1] = i;           // original index
         }
-        Arrays.sort(movie_duration);
-        int l = 0, r = movie_duration.length - 1;
-        int max = 0;
-        int[] res = new int[]{-1, -1};
-        while (l < r) {
-    int sum = movie_duration[l] + movie_duration[r];
-    boolean isSumGreater = sum > max;
-    boolean isSumEqualAndDurationGreater = sum == max && movie_duration[r] > res[1];
-    boolean isSumWithinDuration = sum <= d;
 
-    if ((isSumGreater || isSumEqualAndDurationGreater) && isSumWithinDuration) {
-        max = sum;
-        res[0] = movie_duration[l];
-        res[1] = movie_duration[r];
-    }
+        // Step 2: Sort based on duration
+        Arrays.sort(movies, (a, b) -> Integer.compare(a[0], b[0]));
 
-    int direction = sum > d ? -1 : 1;
-    if (direction == -1) r += direction;
-    else l += direction;
-}
+        int left = 0, right = n - 1;
+        int maxTotalDuration = -1;
+        int[] result = {-1, -1};
 
-boolean isSameList = map.get(res[0]) == map.get(res[1]);
-res[0] = map.get(res[0]).get(0);
-res[1] = map.get(res[1]).get(isSameList ? 1 : 0);
-        return res;
+        // Step 3: Standard Two-Pointer approach
+        while (left < right) {
+            int currentSum = movies[left][0] + movies[right][0];
+
+            if (currentSum <= limit) {
+                // If we found a better sum, or the same sum but a longer single movie
+                if (currentSum > maxTotalDuration) {
+                    maxTotalDuration = currentSum;
+                    result = new int[]{movies[left][1], movies[right][1]};
+                }
+                // Move left to try and increase the sum
+                left++;
+            } else {
+                // Sum is too high, decrease the right pointer
+                right--;
+            }
+        }
+        return result;
     }
 }
