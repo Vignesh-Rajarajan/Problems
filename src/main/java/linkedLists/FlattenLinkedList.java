@@ -1,61 +1,129 @@
-package linkedLists;
+package practiceproblems;
 
+/**
+ * https://www.techiedelight.com/flatten-linked-list/
+ */
 class FlattenLinkedList {
-    Node flatten(Node root) {
-        // Base case
-        if (root == null) return null;
+    Node head;
 
-        // Sort and merge
-        return mergeList(root);
+    public static void main(String args[]) {
+        flattenList();
     }
 
-    Node mergeList(Node root) {
-        // If no more nodes to process
-        if (root == null) return null;
+    protected static void flattenList() {
+        FlattenLinkedList L = new FlattenLinkedList();
 
-        // Recursively flatten the bottom and next list
-        Node bottomFlattened = mergeList(root.bottom);
-        Node nextFlattened = mergeList(root.next);
+        L.head = L.push(L.head, 30);
+        L.head = L.push(L.head, 8);
+        L.head = L.push(L.head, 7);
+        L.head = L.push(L.head, 5);
 
-        // Detach bottom and next pointers
-        root.bottom = null;
-        root.next = null;
+        L.head.right = L.push(L.head.right, 20);
+        L.head.right = L.push(L.head.right, 10);
 
-        // Merge current node with flattened bottom list
-        Node mergedBottom = mergeTwoLists(root, bottomFlattened);
+        L.head.right.right = L.push(L.head.right.right, 50);
+        L.head.right.right = L.push(L.head.right.right, 22);
+        L.head.right.right = L.push(L.head.right.right, 19);
 
-        // Merge the result with flattened next list
-        return mergeTwoLists(mergedBottom, nextFlattened);
+        L.head.right.right.right = L.push(L.head.right.right.right, 45);
+        L.head.right.right.right = L.push(L.head.right.right.right, 40);
+        L.head.right.right.right = L.push(L.head.right.right.right, 35);
+
+        // flatten the list
+        L.head = L.flatten(L.head);
+
+        L.printList();
     }
 
-    Node mergeTwoLists(Node a, Node b) {
-        // If one list is empty, return the other
-        if (a == null) return b;
-        if (b == null) return a;
+    Node mergeIterative(Node a, Node b) {
+        Node dummy = new Node(0);
+        Node result = dummy;
 
-        Node result;
-
-        // Choose the smaller value as the head
-        if (a.data <= b.data) {
-            result = a;
-            result.bottom = mergeTwoLists(a.bottom, b);
-        } else {
-            result = b;
-            result.bottom = mergeTwoLists(a, b.bottom);
+        while (a != null && b != null) {
+            if (a.data < b.data) {
+                result.down = a;
+                a = a.down;
+            } else {
+                result.down = b;
+                b = b.down;
+            }
+            result = result.down;
+        }
+        while (a != null) {
+            result.down = a;
+            result = result.down;
+            a = a.down;
         }
 
-        return result;
+        while (b != null) {
+            result.down = b;
+            result = result.down;
+            b = b.down;
+        }
+        return dummy.down;
+    }
+
+    //+------+-----------------------+---------------------------------------+
+    //| Step | Function Call Context | Action Taken                          |
+    //+------+-----------------------+---------------------------------------+
+    //| 1    | flatten(A)            | Calls flatten(B)                      |
+    //| 2    | flatten(B)            | Calls flatten(C)                      |
+    //| 3    | flatten(C)            | Calls flatten(D)                      |
+    //| 4    | flatten(D)            | Returns D (Base case: no more right)  |
+    //+------+-----------------------+---------------------------------------+
+    //| 5    | Back in flatten(C)    | root.right becomes D                  |
+    //|      |                       | Merges C and D -> [CD]                |
+    //+------+-----------------------+---------------------------------------+
+    //| 6    | Back in flatten(B)    | root.right becomes [CD]               |
+    //|      |                       | Merges B and [CD] -> [BCD]            |
+    //+------+-----------------------+---------------------------------------+
+    //| 7    | Back in flatten(A)    | root.right becomes [BCD]              |
+    //|      |                       | Merges A and [BCD] -> [ABCD]          |
+    //+------+-----------------------+---------------------------------------+
+    //| 8    | Final Return          | Returns the fully flattened [ABCD]    |
+    //+------+-----------------------+---------------------------------------+
+    Node flatten(Node root) {
+        if (root == null || root.right == null) {
+            return root;
+        }
+
+        root.right = flatten(root.right);
+
+        root = mergeIterative(root, root.right);
+
+        return root;
+    }
+
+    Node push(Node head_ref, int data) {
+        Node new_node = new Node(data);
+        new_node.down = head_ref;
+        head_ref = new_node;
+
+        return head_ref;
+    }
+
+    void printList() {
+        Node temp = head;
+        while (temp != null) {
+            System.out.print(temp.data + " ");
+            temp = temp.down;
+        }
+        System.out.println();
     }
 
     class Node {
         int data;
-        Node next;
-        Node bottom;
+        Node right, down;
 
-        Node(int x) {
-            data = x;
-            next = null;
-            bottom = null;
+        Node(int data) {
+            this.data = data;
+            right = null;
+            down = null;
+        }
+
+        @Override
+        public String toString() {
+            return "" + this.data;
         }
     }
 }
